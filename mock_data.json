@@ -1,0 +1,169 @@
+{
+  "player": {
+    "player_id": 1,
+    "name": "Khick Heezbut",
+    "hp_max": 5,
+    "ap_max": 12
+  },
+  "case": {
+    "case_id": 1,
+    "name": "The Stolen Artifact",
+    "details": "Investigate the rooms, collect evidence and testimonies, then solve the deductions in order."
+  },
+  "locations": [
+    {
+      "code": "GALLERY",
+      "name": "Artifact Gallery"
+    },
+    {
+      "code": "SECURITY",
+      "name": "Security Room"
+    },
+    {
+      "code": "STAFF",
+      "name": "Staff Room"
+    }
+  ],
+  "clues": [
+    {
+      "clue_id": 1,
+      "name": "Broken Glass",
+      "type": "Evidence",
+      "description": "Broken glass found near the artifact display.",
+      "location": "GALLERY"
+    },
+    {
+      "clue_id": 2,
+      "name": "Artifact",
+      "type": "Evidence",
+      "description": "The artifact itself.",
+      "location": "GALLERY"
+    },
+    {
+      "clue_id": 3,
+      "name": "Character 1",
+      "type": "Character",
+      "description": "TEMPORARY TESTIMONY: replace with the final character name and testimony.",
+      "location": "GALLERY"
+    },
+    {
+      "clue_id": 4,
+      "name": "Character 2",
+      "type": "Character",
+      "description": "TEMPORARY TESTIMONY: replace with the final character name and testimony.",
+      "location": "SECURITY"
+    },
+    {
+      "clue_id": 5,
+      "name": "Alarm Switch",
+      "type": "Evidence",
+      "description": "The alarm switch appears to have been tampered with.",
+      "location": "SECURITY"
+    },
+    {
+      "clue_id": 6,
+      "name": "Baton",
+      "type": "Evidence",
+      "description": "A baton found in the security area.",
+      "location": "SECURITY"
+    },
+    {
+      "clue_id": 7,
+      "name": "Snack Tray",
+      "type": "Evidence",
+      "description": "A snack tray used before the artifact went missing.",
+      "location": "STAFF"
+    },
+    {
+      "clue_id": 8,
+      "name": "Lockers",
+      "type": "Evidence",
+      "description": "Staff lockers. One may be important to the case.",
+      "location": "STAFF"
+    },
+    {
+      "clue_id": 9,
+      "name": "Laxative Container",
+      "type": "Evidence",
+      "description": "A laxative container hidden inside the trash can.",
+      "location": "STAFF",
+      "requires_interactable": 100
+    }
+  ],
+  "interactables": [
+    {
+      "entity_id": 100,
+      "name": "Trash Can",
+      "type": "Container",
+      "location": "STAFF",
+      "description": "A trash can that can be broken/opened."
+    }
+  ],
+  "deductions": [
+    {
+      "deduction_id": 1,
+      "order": 1,
+      "statement": "The ___ used to encase the Artifact.",
+      "required_clues": [
+        1
+      ]
+    },
+    {
+      "deduction_id": 2,
+      "order": 2,
+      "statement": "___ was missing when the artifact was stolen.",
+      "required_clues": [
+        3
+      ]
+    },
+    {
+      "deduction_id": 3,
+      "order": 3,
+      "statement": "___ was tampered with, and the ___ was used on it.",
+      "required_clues": [
+        5,
+        9
+      ]
+    },
+    {
+      "deduction_id": 4,
+      "order": 4,
+      "statement": "___ ate from the snack tray.",
+      "required_clues": [
+        4
+      ]
+    },
+    {
+      "deduction_id": 5,
+      "order": 5,
+      "statement": "The broken glass was broken with the ___.",
+      "required_clues": [
+        6
+      ]
+    },
+    {
+      "deduction_id": 6,
+      "order": 6,
+      "statement": "___ was framed.",
+      "required_clues": [
+        3
+      ]
+    },
+    {
+      "deduction_id": 7,
+      "order": 7,
+      "statement": "The artifact is in ___.",
+      "required_clues": [
+        8
+      ]
+    },
+    {
+      "deduction_id": 8,
+      "order": 8,
+      "statement": "The true culprit is ___.",
+      "required_clues": [
+        4
+      ]
+    }
+  ]
+}
