@@ -1,5 +1,5 @@
-import os
-import re
+import os # paths on the computer
+import re # replacing the blank in deduction sentences
 import sqlite3
 
 # HERE = the folder this file is in
@@ -22,11 +22,6 @@ def connect():
         os.remove(path)
     db = sqlite3.connect(path)
     folder = find_sql_folder()
-<<<<<<< Updated upstream
-    for name in ("Game_Database.sql", "Case-1_Data.sql"):
-        with open(os.path.join(folder, name), encoding="utf-8") as f:
-            db.executescript(f.read())
-=======
     scripts = []
     for name in ("Game_Database.sql", "Case-1_Data.sql"):
         with open(os.path.join(folder, name), encoding="utf-8") as f:
@@ -36,7 +31,6 @@ def connect():
     scripts.sort(key=lambda text: "CREATE TABLE" not in text.upper())
     for text in scripts:
         db.executescript(text)
->>>>>>> Stashed changes
     return db
 
 
@@ -57,8 +51,8 @@ def save(sql, args=()):
 
 #  LOAD DATA FROM SQL 
 
-PLAYER_ID = q("SELECT Player_ID FROM Player LIMIT 1")[0][0]
-CASE_ID = q("SELECT Case_ID FROM Cases LIMIT 1")[0][0]
+PLAYER_ID = q("SELECT Player_ID FROM Player")[0][0]
+CASE_ID = q("SELECT Case_ID FROM Cases")[0][0]
 
 # list of (room code, room name)
 ROOMS = q("SELECT Location_Code, Location_Name FROM Locations ORDER BY Location_Code")
@@ -73,10 +67,10 @@ DEDUCTIONS = []
 for did, full in q("SELECT Deduction_ID, Full_Sentence FROM Deductions ORDER BY Deduction_ID"):
     # the clue the player must pick is stored in the Deduction_Clues table
     answer = q("SELECT Clue_ID FROM Deduction_Clues WHERE Deduction_ID = ?", (did,))[0][0]
-    # turns "(Rob) ran" into "___ ran" for the question, and "Rob ran" for the answer
+    # appending the sentence 
     DEDUCTIONS.append((re.sub(r"\([^)]*\)", "___", full), re.sub(r"[()]", "", full), answer, did))
 
-# which clue is locked inside which container: {clue id: container id}
+# which clue is locked inside which container
 LOCKED_CLUES = dict(q("SELECT Contained_Clues, Entity_ID FROM Containers"))
 
 
@@ -88,13 +82,9 @@ solved = 0 # how many deductions you have finished
 
 
 def visit(code):
-    # saves the room to the Travels table (only the first time you go there)
+    # saves the room to the Travels table 
     if not q("SELECT 1 FROM Travels WHERE Player_ID = ? AND Location_Code = ?", (PLAYER_ID, code)):
-<<<<<<< Updated upstream
-        save("INSERT INTO Travels (Player_ID, Location_Code) VALUES (?, ?)", (PLAYER_ID, code))
-=======
         save("INSERT OR IGNORE INTO Travels (Player_ID, Location_Code) VALUES (?, ?)", (PLAYER_ID, code))
->>>>>>> Stashed changes
 
 
 def look_around():
@@ -117,11 +107,7 @@ def look_around():
     n = 0  
     for cid, name, ctype in clues:
         n += 1
-<<<<<<< Updated upstream
-        # people (Testimony clues) are confronted, everything else is inspected 
-=======
         # people (Testimony clues) are confronted, everything else is inspected
->>>>>>> Stashed changes
         verb = "Confront" if ctype == "Testimony" else "Inspect"
         print(f"  {n}. {verb} {name}" + ("  (already in journal)" if cid in journal else ""))
     for eid, name in boxes:
@@ -143,11 +129,7 @@ def look_around():
         print(f"\n[{name}]\n{CLUE_INFO[cid][1]}")
         if cid not in journal:
             journal.append(cid)
-<<<<<<< Updated upstream
-            save("INSERT INTO Collects (Clue_ID, Player_ID) VALUES (?, ?)", (cid, PLAYER_ID))
-=======
             save("INSERT OR IGNORE INTO Collects (Clue_ID, Player_ID) VALUES (?, ?)", (cid, PLAYER_ID))
->>>>>>> Stashed changes
             print("(Added to your journal.)")
     else:
         # they picked a container: mark it as broken so its clue shows up
@@ -197,11 +179,7 @@ def deduce():
     if pick.isdigit() and 1 <= int(pick) <= len(journal):
         if journal[int(pick) - 1] == answer:
             solved += 1  # correct, so the next deduction unlocks
-<<<<<<< Updated upstream
-            save("INSERT INTO Completes (Player_ID, Deduction_ID) VALUES (?, ?)", (PLAYER_ID, did))
-=======
             save("INSERT OR IGNORE INTO Completes (Player_ID, Deduction_ID) VALUES (?, ?)", (PLAYER_ID, did))
->>>>>>> Stashed changes
             print(f"\nCorrect! {full}")
         else:
             print("\nThat doesn't fit. Check your journal and try again.")
@@ -213,7 +191,7 @@ def deduce():
 visit(room)
 
 # prints the case story from the Cases table ("Title, details...")
-title, _, details = q("SELECT Case_Details FROM Cases LIMIT 1")[0][0].partition(", ")
+title, _, details = q("SELECT Case_Details FROM Cases WHERE Case_ID = ?", (CASE_ID,))[0][0].partition(", ")
 print("=== KICK BUTTS, TAKE NAMES ===")
 print(f"Case 1: {title}")
 print(" ".join(details.split()))
@@ -246,10 +224,6 @@ while solved < len(DEDUCTIONS):
 else:
     # the while loop ended because every deduction is solved
     # save that the player solved the case and mark the case as completed
-<<<<<<< Updated upstream
-    save("INSERT INTO Solves (Player_ID, Case_ID) VALUES (?, ?)", (PLAYER_ID, CASE_ID))
-=======
     save("INSERT OR IGNORE INTO Solves (Player_ID, Case_ID) VALUES (?, ?)", (PLAYER_ID, CASE_ID))
->>>>>>> Stashed changes
     save("UPDATE Cases SET Is_Completed = 1 WHERE Case_ID = ?", (CASE_ID,))
     print("\n*** CASE SOLVED! Rob Burns is the thief. ***")
