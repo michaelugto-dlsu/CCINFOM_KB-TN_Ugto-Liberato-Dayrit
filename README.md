@@ -38,6 +38,8 @@ The current version already lets you:
 
 No SQL yet so im using temporary stuff
 
+ryan:
+update added the sql via sqlite3 and os
 
 ## About the SQL database
 
