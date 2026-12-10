@@ -22,9 +22,21 @@ def connect():
         os.remove(path)
     db = sqlite3.connect(path)
     folder = find_sql_folder()
+<<<<<<< Updated upstream
     for name in ("Game_Database.sql", "Case-1_Data.sql"):
         with open(os.path.join(folder, name), encoding="utf-8") as f:
             db.executescript(f.read())
+=======
+    scripts = []
+    for name in ("Game_Database.sql", "Case-1_Data.sql"):
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            scripts.append(f.read())
+    # the file with the CREATE TABLE lines has to run first (the tables must exist
+    # before data can go in), so we check the contents instead of trusting the file names
+    scripts.sort(key=lambda text: "CREATE TABLE" not in text.upper())
+    for text in scripts:
+        db.executescript(text)
+>>>>>>> Stashed changes
     return db
 
 
@@ -78,7 +90,11 @@ solved = 0 # how many deductions you have finished
 def visit(code):
     # saves the room to the Travels table (only the first time you go there)
     if not q("SELECT 1 FROM Travels WHERE Player_ID = ? AND Location_Code = ?", (PLAYER_ID, code)):
+<<<<<<< Updated upstream
         save("INSERT INTO Travels (Player_ID, Location_Code) VALUES (?, ?)", (PLAYER_ID, code))
+=======
+        save("INSERT OR IGNORE INTO Travels (Player_ID, Location_Code) VALUES (?, ?)", (PLAYER_ID, code))
+>>>>>>> Stashed changes
 
 
 def look_around():
@@ -101,7 +117,11 @@ def look_around():
     n = 0  
     for cid, name, ctype in clues:
         n += 1
+<<<<<<< Updated upstream
         # people (Testimony clues) are confronted, everything else is inspected 
+=======
+        # people (Testimony clues) are confronted, everything else is inspected
+>>>>>>> Stashed changes
         verb = "Confront" if ctype == "Testimony" else "Inspect"
         print(f"  {n}. {verb} {name}" + ("  (already in journal)" if cid in journal else ""))
     for eid, name in boxes:
@@ -123,7 +143,11 @@ def look_around():
         print(f"\n[{name}]\n{CLUE_INFO[cid][1]}")
         if cid not in journal:
             journal.append(cid)
+<<<<<<< Updated upstream
             save("INSERT INTO Collects (Clue_ID, Player_ID) VALUES (?, ?)", (cid, PLAYER_ID))
+=======
+            save("INSERT OR IGNORE INTO Collects (Clue_ID, Player_ID) VALUES (?, ?)", (cid, PLAYER_ID))
+>>>>>>> Stashed changes
             print("(Added to your journal.)")
     else:
         # they picked a container: mark it as broken so its clue shows up
@@ -173,7 +197,11 @@ def deduce():
     if pick.isdigit() and 1 <= int(pick) <= len(journal):
         if journal[int(pick) - 1] == answer:
             solved += 1  # correct, so the next deduction unlocks
+<<<<<<< Updated upstream
             save("INSERT INTO Completes (Player_ID, Deduction_ID) VALUES (?, ?)", (PLAYER_ID, did))
+=======
+            save("INSERT OR IGNORE INTO Completes (Player_ID, Deduction_ID) VALUES (?, ?)", (PLAYER_ID, did))
+>>>>>>> Stashed changes
             print(f"\nCorrect! {full}")
         else:
             print("\nThat doesn't fit. Check your journal and try again.")
@@ -218,6 +246,10 @@ while solved < len(DEDUCTIONS):
 else:
     # the while loop ended because every deduction is solved
     # save that the player solved the case and mark the case as completed
+<<<<<<< Updated upstream
     save("INSERT INTO Solves (Player_ID, Case_ID) VALUES (?, ?)", (PLAYER_ID, CASE_ID))
+=======
+    save("INSERT OR IGNORE INTO Solves (Player_ID, Case_ID) VALUES (?, ?)", (PLAYER_ID, CASE_ID))
+>>>>>>> Stashed changes
     save("UPDATE Cases SET Is_Completed = 1 WHERE Case_ID = ?", (CASE_ID,))
     print("\n*** CASE SOLVED! Rob Burns is the thief. ***")
