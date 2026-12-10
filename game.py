@@ -54,6 +54,7 @@ def connect(path):
     if path != ":memory:" and os.path.exists(path):
         os.remove(path)
     db = sqlite3.connect(path)
+    db.execute("PRAGMA foreign_keys = ON")
     folder = find_sql_folder()
     scripts = []
     for name in ("Game_Database.sql", "Case-1_Data.sql"):

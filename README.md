@@ -2,8 +2,6 @@
 
 This is da current playable backend prototype for our game.
 
-For now, the game uses temporary local data so it can already be played and tested even if the SQL isnt done yet.
-
 ## How to run it
 
 Open a terminal inside the project folder and run:
@@ -12,7 +10,7 @@ Open a terminal inside the project folder and run:
 python main.py
 ```
 
-You do not need to install any extra packages for this version.
+You do not need to install any extra packages for this version. Just use Python 3 and keep the `SQL_FIles` folder in the project.
 
 ## Whats already working
 
@@ -21,7 +19,7 @@ The current version already lets you:
 - accept the case
 - move between different rooms
 - use AP when doing actions
-- inspect and search rooms
+- inspect rooms and clues
 - collect clues
 - view clue descriptions
 - use character clues with their testimonies
@@ -34,21 +32,16 @@ The current version already lets you:
 - check if the clues used for a deduction are correct
 - finish the case after completing all deductions
 
-## Temporary data
+Hyde wont let us access the lockers until we finish the first 5 deductions. If we run out of AP we can just rest. HP is shown but combat isnt implemented.
 
-No SQL yet so im using temporary stuff
+## About the SQL database
 
 ryan:
 update added the sql via sqlite3 and os
 
-## About the SQL database
+When we run the game, Python uses our original SQL files to create `game.db`. This is where our clues, visited rooms and finished deductions get recorded.
 
-
-Right now, this version uses `mock_data.json` so the game can still work without the SQL database.
-
-Once the SQL is ready, just replace the temporary local data with the actual database connection while keeping the gameplay logic in `game.py`.
-
-So most of the game systems should not need to be rewritten.
+The game starts from scratch each time we run `main.py` since we're just playing it in one session for the demo.
 
 ## Main files
 
@@ -60,17 +53,34 @@ So most of the game systems should not need to be rewritten.
 `game.py`
 - contains most of the actual game logic
 - handles movement, AP, clue collection, interactions, deductions, and case completion
-
-`mock_data.json`
-- temporary game data
-- will be replaced by data from SQL
-
-`sql_repository_template.py`
-- placeholder for the SQL 
+- connects to SQLite
 
 `test_game.py`
 - basic tests to make sure the main systems are working
 
-## Current goal
+`SQL_FIles/`
+- our original SQL files and the new report queries
 
-The main goal of this version is just to make sure the gameplay systems and interactions already work while waiting for the actual SQL
+`reports.py`
+- runs the report queries and prints the results
+
+`REPORTS_AND_CRUD.md`
+- sample report outputs and notes for our documentation
+
+## Checking the reports
+
+After playing the game, run:
+
+```bash
+python reports.py
+```
+
+This just reads the database from our last playthrough and shows how far we got. Run it before opening `main.py` again or the game will reset the database.
+
+## Testing
+
+```bash
+python test_game.py
+```
+
+The tests use temporary databases so they wont mess with our actual demo progress.
