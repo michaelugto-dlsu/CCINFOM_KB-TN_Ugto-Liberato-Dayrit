@@ -16,6 +16,9 @@ GATE_DEDUCTIONS = 5
 GATED_CONTAINERS = {3007, 3008}
 GATED_CLUES = {6011, 6013}
 
+# clues that are really just the container itself (Trash Can, Locker 1, Locker 2)
+# they can only be inspected AFTER that container is broken (clue id -> container id)
+CONTAINER_CLUES = {6011: 3007, 6013: 3008, 6014: 3009}
 
 HYDE_BLOCKED = ('Hyde Presser: "Step away from those lockers. '
                 'I don\'t know you well enough to let you dig through staff property."')
@@ -131,7 +134,7 @@ class Game:
                 "SELECT Clue_ID, Clue_Name, Clue_Description, Clue_Type, Location_Code FROM Clues ORDER BY Clue_ID"):
             self.clues[cid] = {"clue_id": cid, "name": name, "description": " ".join(desc.split()),
                                "type": ctype, "location": loc,
-                               "requires_interactable": locked.get(cid)}
+                                "requires_interactable": locked.get(cid) or CONTAINER_CLUES.get(cid)}
 
         # deductions are played in Deduction_ID order
         self.deductions = []
