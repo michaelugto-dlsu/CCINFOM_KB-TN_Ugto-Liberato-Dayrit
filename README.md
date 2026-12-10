@@ -10,11 +10,7 @@ Open a terminal inside the project folder and run:
 python main.py
 ```
 
-You do not need to install any extra packages for this version. Just use Python 3 and keep the `SQL_FIles` folder in the project.
-
-## Whats already working
-
-The current version already lets you:
+## Whats working
 
 - accept the case
 - move between different rooms
