@@ -8,8 +8,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # the Player table has no name column, so the name lives here
 PLAYER_NAME = "Khick Heezbut"
 
+# hard coded because only 1 case lmao
+GATE_DEDUCTIONS = 5
+
+
+# and the clue ids you get from inspecting the lockers
+GATED_CONTAINERS = {3007, 3008}
+GATED_CLUES = {6011, 6013}
+
+
+HYDE_BLOCKED = ('Hyde Presser: "Step away from those lockers. '
+                'I don\'t know you well enough to let you dig through staff property."')
+
+
+HYDE_TRUST = [
+    'Hyde Presser: "You\'ve done your homework. Everything you said seems to make sense."',
+    'Hyde Presser: "Alright, I trust you. Go ahead and look through the lockers."',
+]
+
 
 class GameError(Exception):
+    pass
+
+
+class GuardBlocked(GameError):
+    # raised when Hyde stops the player (the message is Hyde's line, so main.py can show it as dialogue)
     pass
 
 
@@ -54,12 +77,12 @@ class Game:
         self.ap = self.player["ap_max"]
         self.active_case = False
         self.location = None
-        self.collected = [] # clue ids you have found, in the order you found them
-        self.completed = set() # deduction ids you have finished
+        self.collected = []            # clue ids you have found, in the order you found them
+        self.completed = set()         # deduction ids you have finished
         self.used_interactables = set()  # containers you have broken
         self.solved = False
 
-    # small SQL helpers 
+    #   small SQL helpers  
 
     def _q(self, sql, args=()):
         # shortcut: run a SQL query and give back all the rows
@@ -71,7 +94,7 @@ class Game:
         self.db.execute(sql, args)
         self.db.commit()
 
-    # load everything from SQL once 
+    #   load everything from SQL once  
 
     def _load_data(self):
         # player stats come from the Player table (HP_Max and AP_Max)
@@ -126,7 +149,7 @@ class Game:
                 "required_clues": required,
             })
 
-    # checks 
+    # checks  
 
     def _spend_ap(self, action):
         # this just checks if the player has enough AP before letting the action happen
@@ -143,7 +166,17 @@ class Game:
         if self.location is None:
             raise GameError("Travel to a room first.")
 
-    # actions
+    def guard_trusts(self):
+        # Hyde trusts the player once enough deductions are solved
+        return len(self.completed) >= GATE_DEDUCTIONS
+
+    def _check_guard(self, entity_id=None, clue_id=None):
+        # stops the player (before any AP is spent) if they go for something Hyde guards too early
+        guarded = entity_id in GATED_CONTAINERS or clue_id in GATED_CLUES
+        if guarded and not self.guard_trusts():
+            raise GuardBlocked(HYDE_BLOCKED)
+
+    # ---------- actions ----------
 
     def status(self):
         # everything the status bar at the top of the menu needs
@@ -200,6 +233,8 @@ class Game:
                 "type": clue["type"],
                 "collected": clue["clue_id"] in self.collected,
                 "hidden": hidden,
+                # guarded by Hyde until the player has earned his trust
+                "blocked": clue["clue_id"] in GATED_CLUES and not self.guard_trusts(),
             })
         interactions = []
         for item in self.interactables.values():
@@ -209,6 +244,7 @@ class Game:
                     "name": item["name"],
                     "type": item["type"],
                     "used": item["entity_id"] in self.used_interactables,
+                    "blocked": item["entity_id"] in GATED_CONTAINERS and not self.guard_trusts(),
                 })
         return {"location": self.locations[self.location]["name"],
                 "clues": clues, "interactables": interactions}
@@ -221,6 +257,9 @@ class Game:
         for clue in self.clues.values():
             # skip clues from other rooms and clues you already have
             if clue["location"] != self.location or clue["clue_id"] in self.collected:
+                continue
+            # Hyde won't let you near the guarded clues until he trusts you
+            if clue["clue_id"] in GATED_CLUES and not self.guard_trusts():
                 continue
             # a clue locked in a container can't be found until that container is broken
             req = clue["requires_interactable"]
@@ -247,6 +286,7 @@ class Game:
             raise GameError("Unknown interactable.")
         if item["location"] != self.location:
             raise GameError("That object is not in this room.")
+        self._check_guard(entity_id=entity_id)
         if entity_id in self.used_interactables:
             return f"{item['name']} has already been used."
         self._spend_ap("interact")
@@ -254,6 +294,28 @@ class Game:
         # mark it as broken in the database so its clue can be searched for
         self._save("UPDATE Containers SET Is_Broken = 1 WHERE Entity_ID = ?", (entity_id,))
         return f"You break {item['name']}. Something inside may now be searchable."
+
+    def examine(self, clue_id):
+        # lets the player pick a SPECIFIC clue in the room (confront a person, inspect an object)
+        # only a clue they don't have yet costs AP, so re-reading something is free
+        self._require_case()
+        self._require_location()
+        clue = self.clues.get(clue_id)
+        if not clue or clue["location"] != self.location:
+            raise GameError("That isn't in this room.")
+        self._check_guard(clue_id=clue_id)
+        # a clue locked in a container can't be reached until that container is broken
+        req = clue["requires_interactable"]
+        if req and req not in self.used_interactables:
+            raise GameError("You can't reach that yet.")
+        if clue_id in self.collected:
+            return {"clue": clue, "new": False}
+        self._spend_ap("search")
+        self.collected.append(clue_id)
+        # Collects table: remember which clues the player has found
+        self._save("INSERT OR IGNORE INTO Collects (Clue_ID, Player_ID) VALUES (?, ?)",
+                   (clue_id, self.player["id"]))
+        return {"clue": clue, "new": True}
 
     def collected_clues(self):
         # the journal: every clue the player has found, in the order they found them
@@ -322,8 +384,12 @@ class Game:
             self._save("UPDATE Cases SET Is_Completed = 1 WHERE Case_ID = ?", (self.case["id"],))
             return {"correct": True, "case_solved": True,
                     "message": f"Correct! {target['full']}\nFinal deduction complete. CASE SOLVED."}
-        return {"correct": True, "case_solved": False,
-                "message": f"Correct! {target['full']}"}
+        result = {"correct": True, "case_solved": False,
+                  "message": f"Correct! {target['full']}"}
+        # the last deduction Hyde wanted is done, so he trusts the player now (main.py prints these lines)
+        if len(self.completed) == GATE_DEDUCTIONS:
+            result["dialogue"] = HYDE_TRUST
+        return result
 
     def rest(self):
         # resting is free and refills all AP, so the player can never get stuck

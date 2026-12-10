@@ -87,28 +87,27 @@ INSERT INTO Containers (Entity_ID, Container_Name, Contained_Clues, Is_Broken) V
 
 
 INSERT INTO Deductions(Deduction_ID, Full_Sentence, Missing_Clues) VALUES
-(07001, "The broken glass used to encase the (Artifact).",  06008),
-(07002, "(Lester) was missing when the artifact was stolen.", 06004),
-(07003, "Gee saw (Rob) run from his post.", 06002),
-(07004, "(Snack Tray) was tampered with,",  06010),
-(07005, "and the (Laxatives) was used on it.",  06009),
-(07006, "(Lester) ate from the snack tray.",  06004),
+(07001, "(Lester) was missing when the artifact was stolen.", 06004),
+(07002, "Gee saw (Rob) run from his post.", 06002),
+(07003, "(Snack Tray) was tampered with,",  06010),
+(07004, "and the (Laxatives) was used on it.",  06009),
+(07005, "(Lester) ate from the snack tray.",  06004),
+(07006, "The broken glass used to encase the (Artifact).",  06008),
 (07007, "The broken glass was broken with the (Baton).", 06012),
 (07008, "The artifact is in the (Lockers).",  06011),
 (07009, "The true culprit is (Rob).",  06002);
 
 
 INSERT INTO Deduction_Clues(Required_Clue_ID, Clue_ID, Deduction_ID) VALUES
-(08001, 06008, 07001),
-(08002, 06004, 07002),
-(08003, 06002, 07003),
-(08004, 06010, 07004),
-(08005, 06009, 07005),
-(08006, 06004, 07006),
+(08001, 06004, 07001),
+(08002, 06002, 07002),
+(08003, 06010, 07003),
+(08004, 06009, 07004),
+(08005, 06004, 07005),
+(08006, 06008, 07006),
 (08007, 06012, 07007),
 (08008, 06011, 07008),
 (08009, 06002, 07009);
-
 
 INSERT INTO Case_Data(Required_Clue_ID, Case_ID) VALUES
 (08001, 01001),
