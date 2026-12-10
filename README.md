@@ -1,7 +1,5 @@
 # Kick Butts, Take Names
 
-This is da current playable backend prototype for our game.
-
 ## How to run it
 
 Open a terminal inside the project folder and run:
