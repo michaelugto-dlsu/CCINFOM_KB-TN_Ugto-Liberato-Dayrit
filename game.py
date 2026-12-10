@@ -54,8 +54,8 @@ class Game:
         self.ap = self.player["ap_max"]
         self.active_case = False
         self.location = None
-        self.collected = []            # clue ids you have found, in the order you found them
-        self.completed = set()         # deduction ids you have finished
+        self.collected = [] # clue ids you have found, in the order you found them
+        self.completed = set() # deduction ids you have finished
         self.used_interactables = set()  # containers you have broken
         self.solved = False
 
@@ -143,7 +143,7 @@ class Game:
         if self.location is None:
             raise GameError("Travel to a room first.")
 
-    # ---------- actions ----------
+    # actions
 
     def status(self):
         # everything the status bar at the top of the menu needs
